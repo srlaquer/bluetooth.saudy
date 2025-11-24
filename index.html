@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cuestionario Bluetooth</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #3b0a2e;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+    }
+    header, .content, #quiz-container {
+        padding: 20px;
+    }
+    h1, h2, h3 {
+        text-align: center;
+    }
+    .card {
+        background: rgba(255,255,255,0.1);
+        padding: 20px;
+        margin: 20px auto;
+        border-radius: 10px;
+        max-width: 900px;
+        backdrop-filter: blur(6px);
+    }
+    button {
+        background-color: #8b0037;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        margin-top: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        display: block;
+        width: 100%;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    button:hover {
+        background-color: #a80042;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        margin-top: 10px;
+    }
+    .option {
+        margin: 10px 0;
+    }
+    @media (max-width: 600px) {
+        .card { padding: 15px; }
+        button { font-size: 14px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Cuestionario Interactivo sobre Bluetooth</h1>
+</header>
+
+<div class="card">
+    <h2>Ingrese su nombre para iniciar</h2>
+    <input type="text" id="studentName" placeholder="Escribe tu nombre" />
+    <button onclick="startQuiz()">Iniciar Cuestionario</button>
+</div>
+
+<div class="card content" id="info-section" style="display:none;">
+    <h2>¿Qué es Bluetooth?</h2>
+    <p>
+        Bluetooth es una tecnología de comunicación inalámbrica de corto alcance que permite
+        la transmisión de datos entre distintos dispositivos electrónicos. Opera mediante
+        ondas de radio en la banda de 2.4 GHz y se ha convertido en un estándar global para la
+        conectividad sin cables en teléfonos, audífonos, computadoras, automóviles,
+        electrodomésticos inteligentes y más.
+    </p>
+
+    <h2>¿Para qué sirve el Bluetooth?</h2>
+    <p>
+        Su función principal es eliminar cables físicos entre dispositivos, permitiendo:
+        <ul>
+            <li>Conectar audífonos, bocinas y micrófonos.</li>
+            <li>Transferir archivos entre equipos.</li>
+            <li>Sincronizar teclados, mouse, controles y otros periféricos.</li>
+            <li>Conectar dispositivos del Internet de las Cosas (IoT).</li>
+            <li>Comunicar sistemas automotrices con teléfonos móviles.</li>
+        </ul>
+    </p>
+
+    <h2>¿Cuándo y quién creó el Bluetooth?</h2>
+    <p>
+        Bluetooth fue creado en 1994 por ingenieros de la empresa Ericsson, liderados por
+        Jaap Haartsen y Sven Mattisson. El nombre "Bluetooth" proviene del rey vikingo
+        Harald Blåtand (Haroldo "Diente Azul"), famoso por unir tribus en conflicto.
+    </p>
+
+    <h2>Evolución del Bluetooth</h2>
+    <p>
+        Con el paso del tiempo, Bluetooth ha evolucionado considerablemente:
+        <ul>
+            <li><strong>Bluetooth 1.0</strong>: Primera versión comercial.</li>
+            <li><strong>Bluetooth 2.0 + EDR</strong>: Velocidades más rápidas.</li>
+            <li><strong>Bluetooth 4.0 (Low Energy)</strong>: Bajo consumo energético.</li>
+            <li><strong>Bluetooth 5.0</strong>: Mayor alcance y eficiencia.</li>
+            <li><strong>Bluetooth 5.3+</strong>: Optimizaciones para IoT y sonido de alta calidad.</li>
+        </ul>
+    </p>
+</div>
+
+<div id="quiz-container" class="card" style="display:none;"></div>
+
+<div id="result" class="card" style="display:none;"></div>
+
+<script>
+let questionsBank = [
+    {
+        question: "¿Qué es la tecnología Bluetooth?",
+        options: [
+            "Un tipo de cable de alta velocidad",
+            "Una tecnología inalámbrica de corto alcance",
+            "Un procesador avanzado",
+            "Un software para editar imágenes"
+        ],
+        answer: 1
+    },
+    {
+        question: "¿En qué año fue creada la tecnología Bluetooth?",
+        options: ["1990", "1994", "2001", "1988"],
+        answer: 1
+    },
+    {
+        question: "¿Quién es considerado uno de los creadores del Bluetooth?",
+        options: ["Bill Gates", "Jaap Haartsen", "Steve Jobs", "Larry Page"],
+        answer: 1
+    },
+    {
+        question: "¿En qué frecuencia trabaja Bluetooth?",
+        options: ["5 GHz", "1.2 GHz", "2.4 GHz", "10 GHz"],
+        answer: 2
+    },
+    {
+        question: "¿Cuál es una función común del Bluetooth?",
+        options: [
+            "Hacer videollamadas",
+            "Conectar audífonos inalámbricos",
+            "Aumentar la velocidad del internet",
+            "Reparar hardware dañado"
+        ],
+        answer: 1
+    }
+];
+
+let quizQuestions = [];
+let currentQuestion = 0;
+let correct = 0;
+let incorrect = 0;
+let student = "";
+
+function startQuiz() {
+    student = document.getElementById("studentName").value;
+    if (student.trim() === "") {
+        alert("Por favor, ingresa tu nombre");
+        return;
+    }
+
+    document.querySelector(".card").style.display = "none";
+    document.getElementById("info-section").style.display = "block";
+
+    setTimeout(() => {
+        document.getElementById("info-section").style.display = "none";
+        generateQuiz();
+    }, 6000);
+}
+
+function generateQuiz() {
+    quizQuestions = [];
+    for (let i = 0; i < 10; i++) {
+        let randomQ = questionsBank[Math.floor(Math.random() * questionsBank.length)];
+        quizQuestions.push(randomQ);
+    }
+    showQuestion();
+}
+
+function showQuestion() {
+    let container = document.getElementById("quiz-container");
+    container.style.display = "block";
+    let q = quizQuestions[currentQuestion];
+
+    let html = `<h3>Pregunta ${currentQuestion + 1} de 10</h3>
+                <p>${q.question}</p>`;
+
+    q.options.forEach((opt, index) => {
+        html += `<div class='option'><input type='radio' name='option' value='${index}'> ${opt}</div>`;
+    });
+
+    html += "<button onclick='nextQuestion()'>Siguiente</button>";
+    container.innerHTML = html;
+}
+
+function nextQuestion() {
+    let selected = document.querySelector("input[name='option']:checked");
+    if (!selected) {
+        alert("Seleccione una opción");
+        return;
+    }
+
+    if (parseInt(selected.value) === quizQuestions[currentQuestion].answer) correct++;
+    else incorrect++;
+
+    currentQuestion++;
+
+    if (currentQuestion < 10) showQuestion();
+    else showResult();
+}
+
+function showResult() {
+    document.getElementById("quiz-container").style.display = "none";
+    let result = document.getElementById("result");
+    result.style.display = "block";
+
+    result.innerHTML = `<h2>Resultados de ${student}</h2>
+                        <p>Respuestas correctas: ${correct}</p>
+                        <p>Respuestas incorrectas: ${incorrect}</p>`;
+}
+</script>
+
+</body>
+</html>
+
+<script src='https://cdn.jotfor.ms/agent/embedjs/019ab39a210178c0a3f80e7e59eba8c30505/embed.js'>
+</script>
